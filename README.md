@@ -65,8 +65,11 @@ Then restart Claude Code and just talk to it: *"log my day…"*, *"show my garde
 .venv/Scripts/python.exe webapp.py   # opens http://127.0.0.1:8765
 ```
 
-Pick a mood, tick habits, add a note, hit **Save** — the garden updates. Ctrl+C
-in the terminal to stop the server.
+On Windows you can just **double-click `start_garden.bat`** instead.
+
+Pick a mood, tick habits, add a note, hit **Save** — the garden updates live,
+with no page reload. Ctrl+C in the terminal (or close the window) to stop the
+server.
 
 > Works with any MCP client, not just Claude Code — e.g. Claude Desktop — since
 > it speaks the standard protocol over stdio.
