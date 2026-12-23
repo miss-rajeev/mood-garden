@@ -1,0 +1,10 @@
+# Your actual logged data - personal, stays local
+mood_garden.db
+
+# Generated dashboard (rebuilt on demand)
+garden.html
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
