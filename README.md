@@ -18,6 +18,10 @@ generates a self-contained visual dashboard and opens it in your browser:
 - 🔥 **habit streaks** — how many days in a row you've kept each habit
 - 📊 **stat tiles** — logging streak, 7-day average mood (with trend), and more
 
+Prefer clicking to talking? There's also an **interactive local web dashboard**
+(`python webapp.py`) — the same visuals plus a form to log mood/habits/note right
+on the page. Both ways write to the same database, so use whichever you feel like.
+
 Everything runs locally. Your data lives in a single SQLite file; the dashboard
 is one standalone HTML file with no external dependencies.
 
@@ -28,6 +32,7 @@ is one standalone HTML file with no external dependencies.
 | `server.py` | The MCP server. Each `@mcp.tool()` function becomes a tool Claude can call. The docstrings + type hints *are* the tool's interface. |
 | `store.py`  | Storage + analytics (SQLite, standard library only). Knows nothing about MCP. |
 | `render.py` | Builds the visual dashboard (inline CSS + SVG). |
+| `webapp.py` | Interactive local web dashboard (stdlib `http.server`) with a log form. |
 | `seed_demo.py` | Fills ~2 weeks of example data for a demo/screenshot. |
 
 The tools exposed to Claude:
@@ -53,6 +58,15 @@ claude mcp add -s user mood-garden -- "<full-path>/.venv/Scripts/python.exe" "<f
 
 Then restart Claude Code and just talk to it: *"log my day…"*, *"show my garden"*,
 *"how have I been doing this week?"*
+
+### Or use the web dashboard (no Claude needed)
+
+```bash
+.venv/Scripts/python.exe webapp.py   # opens http://127.0.0.1:8765
+```
+
+Pick a mood, tick habits, add a note, hit **Save** — the garden updates. Ctrl+C
+in the terminal to stop the server.
 
 > Works with any MCP client, not just Claude Code — e.g. Claude Desktop — since
 > it speaks the standard protocol over stdio.

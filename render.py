@@ -274,10 +274,77 @@ h2 .sub { text-transform:none; letter-spacing:0; color:#64727f; font-weight:400;
 .muted { color:#4a5661; }
 .empty { color:#64727f; }
 footer { color:#44505c; font-size:12px; text-align:center; margin-top:24px; }
+
+/* log form (used by webapp.py) */
+.logform { background:#141a22; border:1px solid #1f2731; border-radius:16px;
+  padding:22px 24px; margin-bottom:20px; }
+.logform h2 { margin-top:0; }
+.fg { margin-bottom:16px; }
+.fg > label { display:block; color:#9fb0c0; font-size:13px; margin-bottom:6px; }
+.slider-row { display:flex; align-items:center; gap:14px; }
+.slider-row input[type=range] { flex:1; accent-color:#5bc462; }
+.slider-row output { min-width:28px; text-align:center; font-weight:700;
+  font-size:18px; background:#1f2731; border-radius:8px; padding:4px 8px; }
+.habits-wrap { display:flex; flex-wrap:wrap; gap:8px; }
+.habit-chip { display:inline-flex; align-items:center; gap:6px; background:#1f2731;
+  border:1px solid #2a333f; border-radius:999px; padding:6px 12px; cursor:pointer;
+  color:#cdd9e5; font-size:14px; user-select:none; }
+.habit-chip input { accent-color:#5bc462; }
+.logform input[type=text] { width:100%; background:#0f141b; border:1px solid #2a333f;
+  color:#e6edf3; border-radius:10px; padding:10px 12px; font-size:14px; }
+.save { background:linear-gradient(90deg,#3f8f47,#5bc462); color:#06210b; border:none;
+  font-weight:700; font-size:15px; padding:11px 22px; border-radius:10px; cursor:pointer; }
+.save:hover { filter:brightness(1.08); }
+.save:disabled { opacity:.7; cursor:default; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media (max-width:640px){ .row2{grid-template-columns:1fr;} }
 """
 
 
-def build_dashboard() -> str:
+def build_body() -> str:
+    """Just the data-driven sections (tiles, garden, heatmap, habits, recent).
+    Pulled out so the web app can re-fetch ONLY this after a save and swap it
+    in place - that's what makes updates seamless with no page reload."""
+    return (
+        build_tiles()
+        + build_garden()
+        + build_heatmap()
+        + build_habits()
+        + build_recent()
+    )
+
+
+# Progressive-enhancement script: if JS is on, the log form submits via fetch
+# and the #content region is swapped in place (no reload). If JS is off, the
+# form still works the old way (POST -> redirect -> reload).
+LIVE_SCRIPT = """
+<script>
+document.addEventListener('submit', async function (e) {
+  var form = e.target.closest && e.target.closest('form.logform');
+  if (!form) return;
+  e.preventDefault();
+  var btn = form.querySelector('.save');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  try {
+    await fetch('/log', { method: 'POST',
+      headers: { 'X-Requested-With': 'fetch',
+                 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(form)) });
+    var html = await (await fetch('/partial')).text();
+    document.getElementById('content').innerHTML = html;  // swap form + garden in place
+  } catch (err) {
+    form.submit();  // fall back to a normal reload if anything goes wrong
+  }
+});
+</script>
+"""
+
+
+def build_dashboard(top_html: str = "", live: bool = False) -> str:
+    """Build the full dashboard HTML. `top_html` is optional markup inserted
+    just under the title - the web app uses it to inject a 'log today' form,
+    while the MCP `show_garden` tool leaves it empty for a clean snapshot.
+    `live=True` adds the no-reload update script (web app only)."""
     today = date.today().strftime("%A, %d %B %Y")
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
@@ -286,13 +353,11 @@ def build_dashboard() -> str:
         f"<style>{CSS}</style></head><body><div class='wrap'>"
         "<h1>&#127793; Mood Garden</h1>"
         f"<p class='tagline'>{today} &middot; your habits, growing</p>"
-        + build_tiles()
-        + build_garden()
-        + build_heatmap()
-        + build_habits()
-        + build_recent()
-        + "<footer>Generated locally by your Mood Garden MCP server.</footer>"
-        "</div></body></html>"
+        f"<div id='content'>{top_html}{build_body()}</div>"
+        "<footer>Generated locally by your Mood Garden MCP server.</footer>"
+        "</div>"
+        + (LIVE_SCRIPT if live else "")
+        + "</body></html>"
     )
 
 

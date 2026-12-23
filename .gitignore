@@ -1,5 +1,6 @@
 # Your actual logged data - personal, stays local
 mood_garden.db
+*.db.bak
 
 # Generated dashboard (rebuilt on demand)
 garden.html
