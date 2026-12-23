@@ -2,6 +2,8 @@
 
 A habit & mood tracker you **talk to** — and that grows a garden.
 
+![Mood Garden dashboard](screenshot.png)
+
 Mood Garden is a custom [MCP (Model Context Protocol)](https://modelcontextprotocol.io)
 server. Instead of opening an app and tapping boxes, you just tell Claude how
 your day went:
